@@ -48,7 +48,7 @@ function parseCSV(text){
   return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]||"").trim()])));
 }
 function normPosition(v){const x=String(v||"").trim().toUpperCase();if(["JUNGLE","打野","野区"].includes(x))return "JUNGLE";if(["TOP","上单"].includes(x))return "TOP";if(["MIDDLE","MID","中单"].includes(x))return "MIDDLE";if(["BOTTOM","BOT","ADC","下路"].includes(x))return "BOTTOM";if(["UTILITY","SUPPORT","辅助"].includes(x))return "UTILITY";return ""}
-function normQueue(row){const id=Number(row["队列ID"]||row["queue_id"]||0),name=String(row["队列类型"]||row["queue_name"]||"").toLowerCase();if([420,4].includes(id)||/ranked solo|单双排|单排/.test(name))return "单双排";if([440,9,41,42].includes(id)||/ranked flex|灵活排位|灵活组排/.test(name))return "灵活排位";return ""}
+function normQueue(row){const id=Number(row["队列ID"]||row["queue_id"]||0),name=String(row["队列类型"]||row["queue_name"]||"").toLowerCase();if([420,4].includes(id)||/ranked solo|单双排|单排/.test(name))return "单双排";if([440,9].includes(id)||/ranked flex|灵活排位|灵活组排/.test(name))return "灵活排位";return ""}
 function parseDate(row){const d=row["日期"]||row["date"]||"",t=row["时间"]||row["time"]||"";if(/^\d{10,13}$/.test(d)){const n=Number(d);return n<1e12?n*1000:n}const p=Date.parse((d+" "+t).trim().replace(/-/g,"/"));return Number.isFinite(p)?p:0}
 function previewCSV(fileText){
  const rows=parseCSV(fileText);const seen=new Set(data.matches.map(x=>String(x.matchId||"")).filter(Boolean));
