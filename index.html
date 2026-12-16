@@ -39,17 +39,17 @@ function parseCSV(text){
     if(c==='"'&&quoted&&n==='"'){cell+='"';i++}
     else if(c==='"')quoted=!quoted;
     else if(c===','&&!quoted){row.push(cell);cell=""}
-    else if((c==='\\n'||c==='\\r')&&!quoted){if(c==='\\r'&&n==='\\n')i++;row.push(cell);if(row.some(v=>v!==""))rows.push(row);row=[];cell=""}
+    else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&n==='\n')i++;row.push(cell);if(row.some(v=>v!==""))rows.push(row);row=[];cell=""}
     else cell+=c;
   }
   row.push(cell);if(row.some(v=>v!==""))rows.push(row);
   if(!rows.length)return [];
-  const headers=rows.shift().map(x=>x.trim().replace(/^\\uFEFF/,""));
+  const headers=rows.shift().map(x=>x.trim().replace(/^\uFEFF/,""));
   return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]||"").trim()])));
 }
 function normPosition(v){const x=String(v||"").trim().toUpperCase();if(["JUNGLE","打野","野区"].includes(x))return "JUNGLE";if(["TOP","上单"].includes(x))return "TOP";if(["MIDDLE","MID","中单"].includes(x))return "MIDDLE";if(["BOTTOM","BOT","ADC","下路"].includes(x))return "BOTTOM";if(["UTILITY","SUPPORT","辅助"].includes(x))return "UTILITY";return ""}
 function normQueue(row){const id=Number(row["队列ID"]||row["queue_id"]||0),name=String(row["队列类型"]||row["queue_name"]||"").toLowerCase();if([420,4].includes(id)||/ranked solo|单双排|单排/.test(name))return "单双排";if([440,9,41,42].includes(id)||/ranked flex|灵活排位|灵活组排/.test(name))return "灵活排位";return ""}
-function parseDate(row){const d=row["日期"]||row["date"]||"",t=row["时间"]||row["time"]||"";if(/^\\d{10,13}$/.test(d)){const n=Number(d);return n<1e12?n*1000:n}const p=Date.parse((d+" "+t).trim().replace(/-/g,"/"));return Number.isFinite(p)?p:0}
+function parseDate(row){const d=row["日期"]||row["date"]||"",t=row["时间"]||row["time"]||"";if(/^\d{10,13}$/.test(d)){const n=Number(d);return n<1e12?n*1000:n}const p=Date.parse((d+" "+t).trim().replace(/-/g,"/"));return Number.isFinite(p)?p:0}
 function previewCSV(fileText){
  const rows=parseCSV(fileText);const seen=new Set(data.matches.map(x=>String(x.matchId||"")).filter(Boolean));
  let valid=[],excluded=0,unknown=[],duplicate=0;
@@ -57,7 +57,7 @@ function previewCSV(fileText){
   const q=normQueue(r),pos=normPosition(r["位置"]||r["position"]),id=String(r["对局ID"]||r["match_id"]||r["game_id"]||"").trim();
   const cid=String(r["英雄ID"]||r["champion_id"]||"").trim(),heroName=r["英雄名称"]||r["英雄"]||r["champion_name"]||"",hero=heroName||championIds[Number(cid)];
   if(q&&pos==="JUNGLE"&&!hero){unknown.push({line:i+2,reason:"无法识别英雄ID "+cid});return}
-  if(q&&pos==="JUNGLE"&&(!id||!parseDate(r)||!/^\\d+$/.test(String(r["击杀"]||""))||!/^\\d+$/.test(String(r["死亡"]||""))||!/^\\d+$/.test(String(r["助攻"]||"")))){unknown.push({line:i+2,reason:"缺少对局ID、日期或KDA字段"});return}
+  if(q&&pos==="JUNGLE"&&(!id||!parseDate(r)||!/^\d+$/.test(String(r["击杀"]||""))||!/^\d+$/.test(String(r["死亡"]||""))||!/^\d+$/.test(String(r["助攻"]||"")))){unknown.push({line:i+2,reason:"缺少对局ID、日期或KDA字段"});return}
   if(!q||pos!=="JUNGLE"){excluded++;if(!pos||!q)unknown.push({line:i+2,reason:!pos?"位置无法识别":"非单双排/灵活排位"});return}
   if(seen.has(id)){duplicate++;return}seen.add(id);
   const winRaw=String(r["胜负"]||r["胜利"]||r["win"]||"").toLowerCase();
